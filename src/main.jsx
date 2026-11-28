@@ -25,7 +25,7 @@ function mapRealtimeRow(table, row) {
   if (table === 'daily_tasks') return {id:row.id,title:row.title,course:row.course_id||'Personal learning',due:row.due_at||'Today',type:row.type||'Goal',done:row.completed};
   if (table === 'resources') return {id:row.id,name:row.name,size:row.size_bytes?`${Math.round(row.size_bytes/1024)} KB`:'File',type:row.mime_type||'File',date:row.created_at||'Just now',storagePath:row.storage_path};
   if (table === 'practice_tasks') return {id:row.id,title:row.title,course:row.course_id||'Personal',status:row.status||'Not Started',attempts:row.attempts||0,submitted:row.submitted_count||0,leetcodeLink:row.leetcode_link||''};
-  if (table === 'revision_schedule') return {id:row.id,title:row.title,course:row.course_id||'Personal',date:row.review_date,dueAt:row.due_at,reminderMinutes:row.reminder_minutes||10,repeatMinutes:row.repeat_minutes||10,notifyEnabled:row.notify_enabled!==false,status:row.status||'Due'};
+  if (table === 'revision_schedule') return {id:row.id,title:row.title,course:row.course_id||'Personal',date:row.review_date,dueAt:row.due_at,reminderMinutes:row.reminder_minutes||10,repeatMinutes:row.repeat_minutes||10,notifyEnabled:row.notify_enabled!==false,history:row.history||[],status:row.status||'Due'};
   return row;
 }
 function useStore(){
@@ -57,7 +57,7 @@ function useStore(){
         tasks:(tasks.data||[]).map(t=>({id:t.id,title:t.title,course:t.course_id||'Personal learning',due:t.due_at||'Today',type:t.type||'Goal',done:t.completed})),
         resources:(resources.data||[]).map(r=>({id:r.id,name:r.name,size:r.size_bytes?`${Math.round(r.size_bytes/1024)} KB`:'File',type:r.mime_type||'File',date:r.created_at||'Just now',storagePath:r.storage_path})),
         practice:(practice.data||[]).map(p=>({id:p.id,title:p.title,course:p.course_id||'Personal',status:p.status||'Not Started',attempts:p.attempts||0,submitted:p.submitted_count||0,leetcodeLink:p.leetcode_link||''})),
-        revisions:(revisions.data||[]).map(r=>({id:r.id,title:r.title,course:r.course_id||'Personal',date:r.review_date,dueAt:r.due_at,reminderMinutes:r.reminder_minutes||10,repeatMinutes:r.repeat_minutes||10,notifyEnabled:r.notify_enabled!==false,status:r.status||'Due'})),
+        revisions:(revisions.data||[]).map(r=>({id:r.id,title:r.title,course:r.course_id||'Personal',date:r.review_date,dueAt:r.due_at,reminderMinutes:r.reminder_minutes||10,repeatMinutes:r.repeat_minutes||10,notifyEnabled:r.notify_enabled!==false,history:r.history||[],status:r.status||'Due'})),
         theme:profile.data?.theme||'dark', dailyGoalMinutes:profile.data?.daily_goal_minutes||150, notificationsEnabled:profile.data?.notifications_enabled!==false, notificationLeadMinutes:profile.data?.notification_lead_minutes||10
       });
     };
@@ -95,7 +95,7 @@ function useStore(){
     if(changed(previous.notes,next.notes))for(const n of next.notes)await supabase.from('notes').upsert({id:typeof n.id==='string'?n.id:undefined,user_id:userId,title:n.title,body:{text:n.body},tags:[n.tag],pinned:Boolean(n.pinned),module_title:n.moduleTitle||null,topic_title:n.topicTitle||null,updated_at:new Date().toISOString()});
     if(changed(previous.tasks,next.tasks))for(const t of next.tasks)await supabase.from('daily_tasks').upsert({id:typeof t.id==='string'?t.id:undefined,user_id:userId,title:t.title,course_id:courseIdFor(t.course),due_at:null,completed:Boolean(t.done)});
     if(changed(previous.practice,next.practice))for(const p of next.practice)await supabase.from('practice_tasks').upsert({id:typeof p.id==='string'?p.id:undefined,user_id:userId,title:p.title,course_id:courseIdFor(p.course),status:p.status,attempts:p.attempts||0,submitted_count:p.submitted||0,leetcode_link:p.leetcodeLink||null});
-    if(changed(previous.revisions,next.revisions))for(const r of next.revisions)await supabase.from('revision_schedule').upsert({id:typeof r.id==='string'?r.id:undefined,user_id:userId,title:r.title,course_id:courseIdFor(r.course),status:r.status,review_date:r.date,due_at:r.dueAt||null,reminder_minutes:r.reminderMinutes||10,repeat_minutes:r.repeatMinutes||10,notify_enabled:r.notifyEnabled!==false});
+    if(changed(previous.revisions,next.revisions))for(const r of next.revisions)await supabase.from('revision_schedule').upsert({id:typeof r.id==='string'?r.id:undefined,user_id:userId,title:r.title,course_id:courseIdFor(r.course),status:r.status,review_date:r.date,due_at:r.dueAt||null,reminder_minutes:r.reminderMinutes||10,repeat_minutes:r.repeatMinutes||10,notify_enabled:r.notifyEnabled!==false,history:r.history||[]});
     if(previous.theme!==next.theme||previous.dailyGoalMinutes!==next.dailyGoalMinutes||previous.notificationsEnabled!==next.notificationsEnabled||previous.notificationLeadMinutes!==next.notificationLeadMinutes)await supabase.from('profiles').upsert({id:userId,theme:next.theme,daily_goal_minutes:next.dailyGoalMinutes||150,notifications_enabled:next.notificationsEnabled!==false,notification_lead_minutes:next.notificationLeadMinutes||10,updated_at:new Date().toISOString()});
   };
   const setData=(updater)=>setDataState(previous=>{const next=typeof updater==='function'?updater(previous):updater;void persist(previous,next);return next});
