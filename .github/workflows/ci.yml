@@ -21,6 +21,10 @@ jobs:
         run: npm ci
       - name: Test
         run: npm test
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
       - name: Production audit
         run: npm audit --omit=dev --audit-level=high
       - name: Build
