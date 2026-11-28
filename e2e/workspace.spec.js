@@ -1,0 +1,27 @@
+import { expect, test } from '@playwright/test';
+
+test('local workspace supports navigation, practice creation, notes, and timer controls', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Good morning, Alex' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'My Courses' }).click();
+  await expect(page.getByRole('heading', { name: 'My courses' })).toBeVisible();
+  await page.getByRole('button', { name: 'Practice', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'New practice task' }).click();
+  await page.getByLabel('Task title').fill('E2E practice task');
+  await page.getByRole('button', { name: 'Add task' }).click();
+  await expect(page.getByText('E2E practice task')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Learning Planner' }).click();
+  await expect(page.getByRole('heading', { name: 'Learning planner' })).toBeVisible();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Notes' }).click();
+  await page.getByRole('heading', { name: 'Notes' }).waitFor();
+  await page.getByRole('button', { name: 'New note' }).click();
+  await page.getByPlaceholder('Untitled note').fill('E2E note');
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect(page.getByText('E2E note')).toBeVisible();
+});
