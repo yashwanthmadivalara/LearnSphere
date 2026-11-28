@@ -1,6 +1,6 @@
 # LearnSphere
 
-LearnSphere is a developer-focused personal learning operating system built with React, Vite, Lucide, Recharts, and a Supabase-ready persistence path.
+LearnSphere is a developer-focused personal learning operating system built with React, Vite, Lucide, Recharts, and Supabase.
 
 ## Run locally
 
@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-The current app uses local browser storage so the experience works immediately without credentials. It is structured to move persistence to Supabase when a project URL and anon key are supplied.
+The app uses Supabase Auth, PostgreSQL, Storage, and Realtime when configured. A signed-in Supabase user is required for persistent workspace data.
 
 ## Supabase setup
 
@@ -20,4 +20,4 @@ The current app uses local browser storage so the experience works immediately w
 
 ## Included product areas
 
-Dashboard, course library, course creation, planning and tasks, notes, resource uploads, practice tracker, assessments, revision center, analytics, theme preferences, seeded courses, and local persistence across refreshes.
+Dashboard, course library, course creation, planning and tasks, notes, resource uploads, practice tracker, revision center, analytics, theme preferences, seeded courses, Google/email authentication, and configurable revision reminders.
