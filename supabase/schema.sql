@@ -28,6 +28,14 @@ alter table revision_schedule add column if not exists due_at timestamptz;
 alter table revision_schedule add column if not exists reminder_minutes integer default 10;
 alter table revision_schedule add column if not exists repeat_minutes integer default 10;
 alter table revision_schedule add column if not exists notify_enabled boolean default true;
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public
+as $$ begin
+  insert into public.profiles (id, display_name) values (new.id, coalesce(new.raw_user_meta_data->>'full_name', new.email)) on conflict (id) do nothing;
+  return new;
+end; $$;
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users for each row execute procedure public.handle_new_user();
 
 alter table profiles enable row level security; alter table courses enable row level security; alter table notes enable row level security; alter table resources enable row level security; alter table daily_tasks enable row level security; alter table learning_activity enable row level security; alter table study_sessions enable row level security; alter table practice_tasks enable row level security; alter table revision_schedule enable row level security; alter table modules enable row level security; alter table topics enable row level security; alter table assessments enable row level security; alter table assessment_attempts enable row level security;
 drop policy if exists "users own profile" on profiles;
