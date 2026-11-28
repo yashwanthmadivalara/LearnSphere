@@ -135,6 +135,8 @@ const SettingsBase=SettingsPage;
 SettingsPage=function SettingsWithBackup(props){return <><SettingsBase {...props}/><PreferencesPanel data={globalThis.__learnsphereCurrentData || {}} setData={globalThis.__learnsphereSetData}/><WorkspaceBackup data={globalThis.__learnsphereCurrentData || {}} setData={globalThis.__learnsphereSetData}/></>};
 const NotesBase=Notes;
 Notes=function NotesWithWorkspace(props){return <NotesWorkspace {...props} setData={globalThis.__learnsphereSetData}/>};
+const ResourcesBase=Resources;
+Resources=function ResourcesWithSearch(props){useEffect(()=>{const focusSearch=event=>{const button=event.target.closest?.('button');if(button?.textContent?.includes('Search library'))document.querySelector('header .search input')?.focus();};document.addEventListener('click',focusSearch,true);return()=>document.removeEventListener('click',focusSearch,true);},[]);return <ResourcesBase {...props}/>};
 const CoursesGridBase=Courses;
 Courses=function CoursesWithCurriculum(props){const[selected,setSelected]=useState(null);useEffect(()=>{const handler=e=>{const button=e.target.closest?.('.course-open');if(!button)return;const card=button.closest('.course-card');const name=card?.querySelector('h3')?.textContent;const match=props.data.courses.find(c=>c.name===name);if(match){e.preventDefault();e.stopPropagation();setSelected(match.id)}};document.addEventListener('click',handler,true);return()=>document.removeEventListener('click',handler,true)},[props.data.courses]);if(selected){const course=props.data.courses.find(c=>c.id===selected);return <CourseDetail course={course} onBack={()=>setSelected(null)} notify={props.notify}/>};return <CoursesGridBase {...props}/>};
 const PracticeBase=Practice;
