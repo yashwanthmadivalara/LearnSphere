@@ -83,6 +83,7 @@ function useStore(){
   const persist=async(previous,next)=>{
     if(!supabase||!userId)return;
     const changed=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
+    const courseIdFor=(value, courses=next.courses)=>{const match=courses.find(course=>course.id===value||course.name===value);return match&&typeof match.id==='string'&&match.id.length>20?match.id:null};
     if(changed(previous.courses,next.courses)){
       const oldIds=new Set(previous.courses.map(x=>x.id));
       const nextIds=new Set(next.courses.map(x=>x.id));
@@ -91,9 +92,9 @@ function useStore(){
       for(const c of next.courses.filter(x=>oldIds.has(x.id)))await supabase.from('courses').update({name:c.name,description:c.description,category:c.category,status:c.status,priority:c.priority,progress:c.progress,actual_minutes:(c.hours||0)*60,schedule_days:(c.scheduleDays||'').split(',').map(x=>x.trim()).filter(Boolean),schedule_start:c.scheduleStart||null,schedule_end:c.scheduleEnd||null}).eq('id',c.id);
     }
     if(changed(previous.notes,next.notes))for(const n of next.notes)await supabase.from('notes').upsert({id:typeof n.id==='string'?n.id:undefined,user_id:userId,title:n.title,body:{text:n.body},tags:[n.tag],pinned:Boolean(n.pinned),module_title:n.moduleTitle||null,topic_title:n.topicTitle||null,updated_at:new Date().toISOString()});
-    if(changed(previous.tasks,next.tasks))for(const t of next.tasks)await supabase.from('daily_tasks').upsert({id:typeof t.id==='string'?t.id:undefined,user_id:userId,title:t.title,course_id:typeof t.course==='string'&&t.course.length>20?t.course:null,due_at:null,completed:Boolean(t.done)});
-    if(changed(previous.practice,next.practice))for(const p of next.practice)await supabase.from('practice_tasks').upsert({id:typeof p.id==='string'?p.id:undefined,user_id:userId,title:p.title,status:p.status,attempts:p.attempts||0,submitted_count:p.submitted||0,leetcode_link:p.leetcodeLink||null});
-    if(changed(previous.revisions,next.revisions))for(const r of next.revisions)await supabase.from('revision_schedule').upsert({id:typeof r.id==='string'?r.id:undefined,user_id:userId,title:r.title,status:r.status,review_date:r.date,due_at:r.dueAt||null,reminder_minutes:r.reminderMinutes||10,repeat_minutes:r.repeatMinutes||10,notify_enabled:r.notifyEnabled!==false});
+    if(changed(previous.tasks,next.tasks))for(const t of next.tasks)await supabase.from('daily_tasks').upsert({id:typeof t.id==='string'?t.id:undefined,user_id:userId,title:t.title,course_id:courseIdFor(t.course),due_at:null,completed:Boolean(t.done)});
+    if(changed(previous.practice,next.practice))for(const p of next.practice)await supabase.from('practice_tasks').upsert({id:typeof p.id==='string'?p.id:undefined,user_id:userId,title:p.title,course_id:courseIdFor(p.course),status:p.status,attempts:p.attempts||0,submitted_count:p.submitted||0,leetcode_link:p.leetcodeLink||null});
+    if(changed(previous.revisions,next.revisions))for(const r of next.revisions)await supabase.from('revision_schedule').upsert({id:typeof r.id==='string'?r.id:undefined,user_id:userId,title:r.title,course_id:courseIdFor(r.course),status:r.status,review_date:r.date,due_at:r.dueAt||null,reminder_minutes:r.reminderMinutes||10,repeat_minutes:r.repeatMinutes||10,notify_enabled:r.notifyEnabled!==false});
     if(previous.theme!==next.theme||previous.dailyGoalMinutes!==next.dailyGoalMinutes||previous.notificationsEnabled!==next.notificationsEnabled||previous.notificationLeadMinutes!==next.notificationLeadMinutes)await supabase.from('profiles').upsert({id:userId,theme:next.theme,daily_goal_minutes:next.dailyGoalMinutes||150,notifications_enabled:next.notificationsEnabled!==false,notification_lead_minutes:next.notificationLeadMinutes||10,updated_at:new Date().toISOString()});
   };
   const setData=(updater)=>setDataState(previous=>{const next=typeof updater==='function'?updater(previous):updater;void persist(previous,next);return next});
