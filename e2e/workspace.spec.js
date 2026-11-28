@@ -12,6 +12,17 @@ test('local workspace supports navigation, practice creation, notes, and timer c
   await page.getByLabel('Task title').fill('E2E practice task');
   await page.getByRole('button', { name: 'Add task' }).click();
   await expect(page.getByText('E2E practice task')).toBeVisible();
+  await page.getByRole('button', { name: 'Create assessment' }).first().click();
+  await page.getByLabel('Title').fill('E2E quiz');
+  await page.getByLabel('Question or front').fill('What is 2 + 2?');
+  await page.getByLabel('Options (comma separated)').fill('3, 4');
+  await page.getByLabel('Correct answer').fill('4');
+  await page.getByRole('button', { name: 'Create assessment', exact: true }).last().click();
+  await expect(page.getByText('E2E quiz')).toBeVisible();
+  await page.getByRole('button', { name: /E2E quiz/ }).click();
+  await page.getByRole('radio', { name: '4' }).check();
+  await page.getByRole('button', { name: 'Submit attempt' }).click();
+  await expect(page.getByText('100%', { exact: true }).first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Learning Planner' }).click();
   await expect(page.getByRole('heading', { name: 'Learning planner' })).toBeVisible();
