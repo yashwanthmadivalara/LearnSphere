@@ -24,4 +24,8 @@ test('local workspace supports navigation, practice creation, notes, and timer c
   await page.getByPlaceholder('Untitled note').fill('E2E note');
   await page.getByRole('button', { name: 'Save note' }).click();
   await expect(page.getByText('E2E note')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Analytics' }).click();
+  await expect(page.getByRole('heading', { name: 'Analytics', exact: true })).toBeVisible();
+  await expect(page.getByText('Actual learning activity from the last 30 days.')).toBeVisible();
 });
