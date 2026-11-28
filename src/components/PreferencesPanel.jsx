@@ -1,0 +1,7 @@
+import React from 'react';
+import { Bell, Clock3, Target } from 'lucide-react';
+
+export default function PreferencesPanel({ data, setData }) {
+  const update = (key, value) => setData?.(current => ({ ...current, [key]: value }));
+  return <section className="panel preferences-panel"><div className="panel-title"><h3>Learning preferences</h3><span className="muted">Synced to your profile</span></div><label className="preference-row"><span><Target size={16}/><span><b>Daily learning goal</b><small>Used for progress and planner targets</small></span></span><span className="preference-control"><input type="number" min="5" max="1440" step="5" value={data?.dailyGoalMinutes || 150} onChange={e => update('dailyGoalMinutes', Math.max(5, Number(e.target.value) || 5))}/><em>minutes</em></span></label><label className="preference-row"><span><Bell size={16}/><span><b>Revision notifications</b><small>Allow browser reminders for scheduled reviews</small></span></span><input type="checkbox" checked={data?.notificationsEnabled !== false} onChange={e => update('notificationsEnabled', e.target.checked)}/></label><label className="preference-row"><span><Clock3 size={16}/><span><b>Reminder lead time</b><small>How early to notify before a revision</small></span></span><select value={data?.notificationLeadMinutes || 10} onChange={e => update('notificationLeadMinutes', Number(e.target.value))}><option value="10">10 minutes</option><option value="30">30 minutes</option></select></label></section>;
+}
