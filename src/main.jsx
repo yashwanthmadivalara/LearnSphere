@@ -4,7 +4,6 @@ import { BrowserRouter } from 'react-router-dom';
 import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Activity, Archive, ArrowUpRight, BarChart3, BookOpen, Brain, CalendarDays, Check, ChevronRight, CircleHelp, Clock3, Code2, FileText, Flame, FolderOpen, Gauge, Library, ListChecks, Menu, Moon, MoreHorizontal, NotebookPen, Plus, Search, Settings, Sparkles, Sun, Target, Timer, Trash2, Trophy, Upload, X, Zap } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
-import CourseDetail from './components/CourseDetail';
 import { useLearningAnalytics } from './hooks/useLearningAnalytics';
 import { useSyncStatus } from './hooks/useSyncStatus';
 import PomodoroTimer from './components/PomodoroTimer';
@@ -19,6 +18,7 @@ import { mapRealtimeRow } from './utils/realtimeRows';
 import NotesWorkspace from './components/NotesWorkspace';
 const AssessmentCenter = lazy(() => import('./components/AssessmentCenter'));
 const AnalyticsDashboard = lazy(() => import('./components/AnalyticsDashboard'));
+const CourseDetail = lazy(() => import('./components/CourseDetail'));
 import './styles.css';
 
 function useStore(){
@@ -132,7 +132,7 @@ Notes=function NotesWithWorkspace(props){return <NotesWorkspace {...props} setDa
 const ResourcesBase=Resources;
 Resources=function ResourcesWithSearch(props){useEffect(()=>{const focusSearch=event=>{const button=event.target.closest?.('button');if(button?.textContent?.includes('Search library'))document.querySelector('header .search input')?.focus();};const guardUpload=event=>{const input=event.target;if(input?.matches?.('input[type=file]')&&[...(input.files||[])].some(file=>file.size>25*1024*1024)){event.preventDefault();event.stopImmediatePropagation();props.notify?.('Each resource must be 25 MB or smaller');input.value='';}};document.addEventListener('click',focusSearch,true);document.addEventListener('change',guardUpload,true);return()=>{document.removeEventListener('click',focusSearch,true);document.removeEventListener('change',guardUpload,true);};},[props.notify]);return <ResourcesBase {...props}/>};
 const CoursesGridBase=Courses;
-Courses=function CoursesWithCurriculum(props){const[selected,setSelected]=useState(null);useEffect(()=>{const handler=e=>{const button=e.target.closest?.('.course-open');if(!button)return;const card=button.closest('.course-card');const name=card?.querySelector('h3')?.textContent;const match=props.data.courses.find(c=>c.name===name);if(match){e.preventDefault();e.stopPropagation();setSelected(match.id)}};document.addEventListener('click',handler,true);return()=>document.removeEventListener('click',handler,true)},[props.data.courses]);if(selected){const course=props.data.courses.find(c=>c.id===selected);return <CourseDetail course={course} onBack={()=>setSelected(null)} notify={props.notify}/>};return <CoursesGridBase {...props}/>};
+Courses=function CoursesWithCurriculum(props){const[selected,setSelected]=useState(null);useEffect(()=>{const handler=e=>{const button=e.target.closest?.('.course-open');if(!button)return;const card=button.closest('.course-card');const name=card?.querySelector('h3')?.textContent;const match=props.data.courses.find(c=>c.name===name);if(match){e.preventDefault();e.stopPropagation();setSelected(match.id)}};document.addEventListener('click',handler,true);return()=>document.removeEventListener('click',handler,true)},[props.data.courses]);if(selected){const course=props.data.courses.find(c=>c.id===selected);return <Suspense fallback={<div className="panel route-loading">Loading course…</div>}><CourseDetail course={course} onBack={()=>setSelected(null)} notify={props.notify}/></Suspense>};return <CoursesGridBase {...props}/>};
 const PracticeBase=Practice;
 Practice=function PracticeWithAssessmentLab(props){const setData=updater=>{const next=typeof updater==='function'?updater(props.data):updater;const before=(props.data.practice||[]).filter(item=>item.status==='Completed').length;const after=(next.practice||[]).filter(item=>item.status==='Completed').length;props.setData(next);if(after>before&&globalThis.__learnsphereUserId)void recordLearningActivity({userId:globalThis.__learnsphereUserId,minutes:10});};return <><PracticeBase {...props} setData={setData}/><Suspense fallback={<div className="panel loading-state">Loading assessment lab…</div>}><AssessmentCenter courses={props.data.courses} setData={globalThis.__learnsphereSetData} notify={props.notify}/></Suspense></>};
 const PlannerBase=Planner;
